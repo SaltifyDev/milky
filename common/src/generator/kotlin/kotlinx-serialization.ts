@@ -73,7 +73,7 @@ function renderIRObject(
     l(annotation);
   });
   if (fields.length > 0) {
-    l(`data class ${snakeCaseToUpperCamelCase(name)}(`);
+    l(`public data class ${snakeCaseToUpperCamelCase(name)}(`);
     fields.forEach((field) => {
       const needsOverride = overrideFields.has(field.name);
       const defaultValue = field.defaultValue !== undefined ? JSON.stringify(field.defaultValue) : null;
@@ -88,12 +88,12 @@ function renderIRObject(
       l(
         `    @SerialName("${field.name}")${
           defaultValue ? ` @LiteralDefault("${escapeString(defaultValue)}")` : ''
-        } ${overridePrefix}val ${snakeCaseToLowerCamelCase(field.name)}: ${getKotlinTypeSpec(field, needsOverride)},`,
+        } public ${overridePrefix}val ${snakeCaseToLowerCamelCase(field.name)}: ${getKotlinTypeSpec(field, needsOverride)},`,
       );
     });
     l(')');
   } else {
-    l(`class ${snakeCaseToUpperCamelCase(name)}`);
+    l(`public class ${snakeCaseToUpperCamelCase(name)}`);
   }
   return lines.join('\n');
 }
@@ -104,7 +104,7 @@ function renderTypeAlias(name: string, target: string, description: string, sinc
   formatBlockDocComment(description, since).forEach((line) => {
     lines.push(line);
   });
-  lines.push(`typealias ${name} = ${target}`);
+  lines.push(`public typealias ${name} = ${target}`);
 
   return lines.join('\n');
 }
@@ -125,7 +125,7 @@ function renderIRUnionStruct(ir: IR, struct: IRPlainUnionStruct | IRNestedUnionS
   l('@Serializable');
 
   l(`@JsonClassDiscriminator("${struct.tagFieldName}")`);
-  l(`sealed class ${snakeCaseToUpperCamelCase(name)} {`);
+  l(`public sealed class ${snakeCaseToUpperCamelCase(name)} {`);
 
   let commonFields: IRField[] = [];
 
@@ -143,7 +143,7 @@ function renderIRUnionStruct(ir: IR, struct: IRPlainUnionStruct | IRNestedUnionS
       formatBlockDocComment(field.description, field.since, '    ').forEach((line) => {
         l(line);
       });
-      l(`    abstract val ${snakeCaseToLowerCamelCase(field.name)}: ${getKotlinTypeSpec(field, true)}`);
+      l(`    public abstract val ${snakeCaseToLowerCamelCase(field.name)}: ${getKotlinTypeSpec(field, true)}`);
     });
     l();
   }
@@ -158,7 +158,7 @@ function renderIRUnionStruct(ir: IR, struct: IRPlainUnionStruct | IRNestedUnionS
       });
       l('    @Serializable');
       l(`    @SerialName("${derivedType.tagValue}")`);
-      l(`    data class ${variantName}(`);
+      l(`    public data class ${variantName}(`);
       struct.baseFields.forEach((field) => {
         formatBlockDocComment(field.description, field.since, '        ').forEach((line) => {
           l(line);
@@ -167,11 +167,11 @@ function renderIRUnionStruct(ir: IR, struct: IRPlainUnionStruct | IRNestedUnionS
         renderFieldAnnotations(ir, field, l);
 
         l(
-          `        @SerialName("${field.name}") override val ${snakeCaseToLowerCamelCase(field.name)}: ${getKotlinTypeSpec(field, true)},`,
+          `        @SerialName("${field.name}") public override val ${snakeCaseToLowerCamelCase(field.name)}: ${getKotlinTypeSpec(field, true)},`,
         );
       });
       l(`        /** 数据字段 */`);
-      l(`        @SerialName("data") val data: ${dataTypeName}`);
+      l(`        @SerialName("data") public val data: ${dataTypeName}`);
       l(`    ) : ${snakeCaseToUpperCamelCase(name)}()`);
 
       const isStruct = derivedType.derivingType === 'struct';
@@ -224,7 +224,7 @@ function renderIRUnionStruct(ir: IR, struct: IRPlainUnionStruct | IRNestedUnionS
           l(`         * 访问器字段，对应 \`data\` 中的同名字段`);
           l(`         * @see [${targetName}.${realFieldName}]`);
           l(`         */`);
-          l(`        val ${fieldName}: ${fieldType} get() = data.${realFieldName}`);
+          l(`        public val ${fieldName}: ${fieldType} get() = data.${realFieldName}`);
         });
         l('    }');
       }
@@ -280,13 +280,13 @@ export function generateKotlinxSerializationSpec(ir: IR): string {
   l('import kotlinx.serialization.encoding.*');
   l('import kotlinx.serialization.json.*');
   l();
-  l(`const val milkyVersion = "${ir.milkyVersion}"`);
-  l(`const val milkyPackageVersion = "${ir.milkyPackageVersion}"`);
+  l(`public const val milkyVersion: String = "${ir.milkyVersion}"`);
+  l(`public const val milkyPackageVersion: String = "${ir.milkyPackageVersion}"`);
   l();
   l('@Target(AnnotationTarget.PROPERTY)');
-  l('annotation class LiteralDefault(val value: String)');
+  l('public annotation class LiteralDefault(public val value: String)');
   l();
-  l('val milkyJsonModule = Json {');
+  l('public val milkyJsonModule: Json = Json {');
   l('    ignoreUnknownKeys = true');
   l('    explicitNulls = false');
   l('}');
@@ -378,15 +378,15 @@ export function generateKotlinxSerializationSpec(ir: IR): string {
   l('// ####################################');
   l();
   l('@Serializable');
-  l('data class ApiGeneralResponse(');
-  l('    @SerialName("status") val status: String,');
-  l('    @SerialName("retcode") val retcode: Int,');
-  l('    @SerialName("data") val data: JsonElement? = null,');
-  l('    @SerialName("message") val message: String? = null,');
+  l('public data class ApiGeneralResponse(');
+  l('    @SerialName("status") public val status: String,');
+  l('    @SerialName("retcode") public val retcode: Int,');
+  l('    @SerialName("data") public val data: JsonElement? = null,');
+  l('    @SerialName("message") public val message: String? = null,');
   l(')');
   l();
   l('@Serializable');
-  l('class ApiEmptyStruct');
+  l('public class ApiEmptyStruct');
   l();
   ir.apiCategories.forEach((category) => {
     l(`// ---- ${category.name} ----`);
@@ -440,14 +440,14 @@ export function generateKotlinxSerializationSpec(ir: IR): string {
   l('// API Endpoint Constants');
   l('// ####################################');
   l();
-  l('sealed class ApiEndpoint<T : Any, R : Any>(val path: String) {');
+  l('public sealed class ApiEndpoint<T : Any, R : Any>(public val path: String) {');
   ir.apiCategories.forEach((category) => {
     category.apis.forEach((api) => {
       formatBlockDocComment(api.description, api.since, '    ').forEach((line) => {
         l(line);
       });
       l(
-        `    object ${snakeCaseToUpperCamelCase(api.endpoint)} : ApiEndpoint<${snakeCaseToUpperCamelCase(
+        `    public object ${snakeCaseToUpperCamelCase(api.endpoint)} : ApiEndpoint<${snakeCaseToUpperCamelCase(
           api.endpoint,
         )}Input, ${snakeCaseToUpperCamelCase(api.endpoint)}Output>("/${api.endpoint}")`,
       );
