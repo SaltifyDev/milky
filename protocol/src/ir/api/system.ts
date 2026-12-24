@@ -21,7 +21,7 @@ export const systemApiCategory: IRApiCategory = category('system', '系统 API',
       'harmony',
       'watch'
     ]),
-    scalarField('milky_version', '协议端实现的 Milky 协议版本，目前为 "1.3"', 'string')
+    scalarField('milky_version', '协议端实现的 Milky 协议版本，目前为 "1.4"', 'string')
   ]),
   api('get_user_profile', '获取用户个人信息', [
     scalarField('user_id', '用户 QQ 号', 'int64', { dataType: 'uin' })
@@ -93,6 +93,9 @@ export const systemApiCategory: IRApiCategory = category('system', '系统 API',
   api('get_custom_face_url_list', '获取自定义表情 URL 列表', undefined, [
     scalarField('urls', '自定义表情 URL 列表', 'string', { isArray: true })
   ], { since: '1.1' }),
+  api('get_custom_face_list', '获取自定义表情列表', undefined, [
+    refField('faces', '自定义表情列表', 'CustomFaceEntity', { isArray: true })
+  ], { since: '1.4' }),
   api('get_cookies', '获取 Cookies', [
     scalarField('domain', '需要获取 Cookies 的域名', 'string')
   ], [

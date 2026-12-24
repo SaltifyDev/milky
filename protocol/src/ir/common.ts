@@ -65,6 +65,10 @@ const Event = nestedUnion('Event', '事件', 'event_type', [
     scalarField('display_suffix', '戳一戳提示的后缀文本', 'string'),
     scalarField('display_action_img_url', '戳一戳提示的动作图片 URL，用于取代动作提示文本', 'string')
   ]),
+  nestedUnionStructVariant('friend_do_not_disturb_change', '好友消息免打扰变更事件', [
+    scalarField('user_id', '好友 QQ 号', 'int64', { dataType: 'uin' }),
+    scalarField('is_do_not_disturb', '是否开启消息免打扰，`false` 表示取消免打扰', 'bool')
+  ], { since: '1.4' }),
   nestedUnionStructVariant('friend_file_upload', '好友文件上传事件', [
     scalarField('user_id', '好友 QQ 号', 'int64', { dataType: 'uin' }),
     scalarField('file_id', '文件 ID', 'string'),
@@ -105,6 +109,15 @@ const Event = nestedUnion('Event', '事件', 'event_type', [
     scalarField('new_group_name', '新的群名称', 'string'),
     scalarField('operator_id', '操作者 QQ 号', 'int64', { dataType: 'uin' })
   ]),
+  nestedUnionStructVariant('group_message_receive_type_change', '群消息接收类型变更事件', [
+    scalarField('group_id', '群号', 'int64', { dataType: 'uin' }),
+    enumField('message_receive_type', '新的群消息接收类型', [
+      'receive_and_notify',
+      'receive_silent',
+      'receive_folded',
+      'block'
+    ])
+  ], { since: '1.4' }),
   nestedUnionStructVariant('group_message_reaction', '群消息表情回应事件', [
     scalarField('group_id', '群号', 'int64', { dataType: 'uin' }),
     scalarField('user_id', '发送回应者 QQ 号', 'int64', { dataType: 'uin' }),
@@ -147,7 +160,8 @@ const FriendEntity = struct('FriendEntity', '好友实体', [
   enumField('sex', '用户性别', ['male', 'female', 'unknown']),
   scalarField('qid', '用户 QID', 'string'),
   scalarField('remark', '好友备注', 'string'),
-  refField('category', '好友分组', 'FriendCategoryEntity')
+  refField('category', '好友分组', 'FriendCategoryEntity'),
+  scalarField('is_do_not_disturb', '是否开启消息免打扰', 'bool', { since: '1.4' })
 ]);
 
 const FriendCategoryEntity = struct('FriendCategoryEntity', '好友分组实体', [
@@ -164,7 +178,13 @@ const GroupEntity = struct('GroupEntity', '群实体', [
   scalarField('created_time', '群创建时间，Unix 时间戳（秒）', 'int64', { since: '1.2' }),
   scalarField('description', '群简介', 'string', { since: '1.2' }),
   scalarField('question', '加群验证问题', 'string', { since: '1.2' }),
-  scalarField('announcement', '群公告预览', 'string', { since: '1.2' })
+  scalarField('announcement', '群公告预览', 'string', { since: '1.2' }),
+  enumField('message_receive_type', '群消息接收类型', [
+    'receive_and_notify',
+    'receive_silent',
+    'receive_folded',
+    'block'
+  ], { since: '1.4' })
 ]);
 
 const GroupMemberEntity = struct('GroupMemberEntity', '群成员实体', [
@@ -212,6 +232,11 @@ const GroupFolderEntity = struct('GroupFolderEntity', '群文件夹实体', [
   scalarField('creator_id', '创建者 QQ 号', 'int64', { dataType: 'uin' }),
   scalarField('file_count', '文件数量', 'int32')
 ]);
+
+const CustomFaceEntity = struct('CustomFaceEntity', '自定义表情实体', [
+  scalarField('url', '自定义表情 URL', 'string'),
+  scalarField('summary', '自定义表情名称/预览文本', 'string')
+], { since: '1.4' });
 
 const FriendRequest = struct('FriendRequest', '好友请求实体', [
   scalarField('time', '请求发起时的 Unix 时间戳（秒）', 'int64'),
@@ -279,7 +304,8 @@ const IncomingMessage = plainUnion('IncomingMessage', '接收消息', 'message_s
     scalarField('time', '消息 Unix 时间戳（秒）', 'int64'),
     refField('segments', '消息段列表', 'IncomingSegment', { isArray: true }),
     refField('group', '群信息', 'GroupEntity'),
-    refField('group_member', '群成员信息', 'GroupMemberEntity')
+    refField('group_member', '群成员信息', 'GroupMemberEntity'),
+    refField('reactions', '消息表情回应列表', 'GroupMessageReaction', { isArray: true, since: '1.4' })
   ]),
   plainUnionStructVariant('temp', '临时会话消息', [
     scalarField('peer_id', '好友 QQ 号或群号', 'int64', { dataType: 'uin' }),
@@ -310,6 +336,18 @@ const GroupEssenceMessage = struct('GroupEssenceMessage', '群精华消息', [
   scalarField('operation_time', '消息被设置精华时的 Unix 时间戳（秒）', 'int64'),
   refField('segments', '消息段列表', 'IncomingSegment', { isArray: true })
 ]);
+
+const GroupMessageReaction = struct('GroupMessageReaction', '群消息表情回应', [
+  scalarField('face_id', '表情 ID', 'string'),
+  enumField('reaction_type', '回应类型', ['face', 'emoji']),
+  scalarField('count', '回应数量', 'int32'),
+  scalarField('is_self_reacted', '当前登录账号是否已回应', 'bool')
+], { since: '1.4' });
+
+const GroupMessageReactionUser = struct('GroupMessageReactionUser', '群消息表情回应用户', [
+  scalarField('user_id', '回应者 QQ 号', 'int64', { dataType: 'uin' }),
+  scalarField('nickname', '回应者昵称', 'string')
+], { since: '1.4' });
 
 const IncomingSegment = nestedUnion('IncomingSegment', '接收消息段', 'type', [], [
   nestedUnionStructVariant('text', '文本消息段', [
@@ -424,6 +462,12 @@ const OutgoingSegment = nestedUnion('OutgoingSegment', '发送消息段', 'type'
     scalarField('summary', '合并转发摘要', 'string', { isOptional: true, since: '1.2' }),
     scalarField('prompt', '合并转发的预览外显文本，仅对移动端 QQ 有效', 'string', { isOptional: true, since: '1.2' })
   ]),
+  nestedUnionStructVariant('market_face', '市场表情消息段', [
+    scalarField('emoji_package_id', '市场表情包 ID', 'int32'),
+    scalarField('emoji_id', '市场表情 ID', 'string'),
+    scalarField('key', '市场表情 Key', 'string'),
+    scalarField('summary', '市场表情预览文本', 'string', { isOptional: true })
+  ], { since: '1.4' }),
   nestedUnionStructVariant('light_app', '小程序消息段', [
     scalarField('json_payload', '小程序 JSON 数据', 'string')
   ], { since: '1.2' })
@@ -438,11 +482,14 @@ export const commonStructs: IR['commonStructs'] = [
   GroupAnnouncementEntity,
   GroupFileEntity,
   GroupFolderEntity,
+  CustomFaceEntity,
   FriendRequest,
   GroupNotification,
   IncomingMessage,
   IncomingForwardedMessage,
   GroupEssenceMessage,
+  GroupMessageReaction,
+  GroupMessageReactionUser,
   IncomingSegment,
   OutgoingForwardedMessage,
   OutgoingSegment,
