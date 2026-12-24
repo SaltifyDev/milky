@@ -279,7 +279,8 @@ const IncomingMessage = plainUnion('IncomingMessage', '接收消息', 'message_s
     scalarField('time', '消息 Unix 时间戳（秒）', 'int64'),
     refField('segments', '消息段列表', 'IncomingSegment', { isArray: true }),
     refField('group', '群信息', 'GroupEntity'),
-    refField('group_member', '群成员信息', 'GroupMemberEntity')
+    refField('group_member', '群成员信息', 'GroupMemberEntity'),
+    refField('reactions', '消息表情回应列表', 'GroupMessageReaction', { isArray: true, since: '1.4' })
   ]),
   plainUnionStructVariant('temp', '临时会话消息', [
     scalarField('peer_id', '好友 QQ 号或群号', 'int64', { dataType: 'uin' }),
@@ -310,6 +311,18 @@ const GroupEssenceMessage = struct('GroupEssenceMessage', '群精华消息', [
   scalarField('operation_time', '消息被设置精华时的 Unix 时间戳（秒）', 'int64'),
   refField('segments', '消息段列表', 'IncomingSegment', { isArray: true })
 ]);
+
+const GroupMessageReaction = struct('GroupMessageReaction', '群消息表情回应', [
+  scalarField('face_id', '表情 ID', 'string'),
+  enumField('reaction_type', '回应类型', ['face', 'emoji']),
+  scalarField('count', '回应数量', 'int32'),
+  scalarField('is_self_reacted', '当前登录账号是否已回应', 'bool')
+], { since: '1.4' });
+
+const GroupMessageReactionUser = struct('GroupMessageReactionUser', '群消息表情回应用户', [
+  scalarField('user_id', '回应者 QQ 号', 'int64', { dataType: 'uin' }),
+  scalarField('nickname', '回应者昵称', 'string')
+], { since: '1.4' });
 
 const IncomingSegment = nestedUnion('IncomingSegment', '接收消息段', 'type', [], [
   nestedUnionStructVariant('text', '文本消息段', [
@@ -443,6 +456,8 @@ export const commonStructs: IR['commonStructs'] = [
   IncomingMessage,
   IncomingForwardedMessage,
   GroupEssenceMessage,
+  GroupMessageReaction,
+  GroupMessageReactionUser,
   IncomingSegment,
   OutgoingForwardedMessage,
   OutgoingSegment,

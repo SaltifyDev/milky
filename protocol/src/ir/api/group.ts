@@ -69,6 +69,14 @@ export const groupApiCategory: IRApiCategory = category('group', '群聊 API', [
   api('quit_group', '退出群', [
     scalarField('group_id', '群号', 'int64', { dataType: 'uin' })
   ]),
+  api('get_group_message_reaction_users', '获取群消息表情回应用户列表', [
+    scalarField('group_id', '群号', 'int64', { dataType: 'uin' }),
+    scalarField('message_seq', '消息序列号', 'int64'),
+    scalarField('face_id', '表情 ID', 'string'),
+    enumField('reaction_type', '回应类型', ['face', 'emoji'], { defaultValue: 'face' })
+  ], [
+    refField('users', '回应用户列表', 'GroupMessageReactionUser', { isArray: true })
+  ], { since: '1.4' }),
   api('send_group_message_reaction', '发送群消息表情回应', [
     scalarField('group_id', '群号', 'int64', { dataType: 'uin' }),
     scalarField('message_seq', '要回应的消息序列号', 'int64'),
