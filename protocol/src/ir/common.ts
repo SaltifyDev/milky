@@ -462,6 +462,12 @@ const OutgoingSegment = nestedUnion('OutgoingSegment', '发送消息段', 'type'
     scalarField('summary', '合并转发摘要', 'string', { isOptional: true, since: '1.2' }),
     scalarField('prompt', '合并转发的预览外显文本，仅对移动端 QQ 有效', 'string', { isOptional: true, since: '1.2' })
   ]),
+  nestedUnionStructVariant('market_face', '市场表情消息段', [
+    scalarField('emoji_package_id', '市场表情包 ID', 'int32'),
+    scalarField('emoji_id', '市场表情 ID', 'string'),
+    scalarField('key', '市场表情 Key', 'string'),
+    scalarField('summary', '市场表情预览文本', 'string', { isOptional: true })
+  ], { since: '1.4' }),
   nestedUnionStructVariant('light_app', '小程序消息段', [
     scalarField('json_payload', '小程序 JSON 数据', 'string')
   ], { since: '1.2' })
