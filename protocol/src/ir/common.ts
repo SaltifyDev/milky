@@ -65,6 +65,10 @@ const Event = nestedUnion('Event', '事件', 'event_type', [
     scalarField('display_suffix', '戳一戳提示的后缀文本', 'string'),
     scalarField('display_action_img_url', '戳一戳提示的动作图片 URL，用于取代动作提示文本', 'string')
   ]),
+  nestedUnionStructVariant('friend_do_not_disturb_change', '好友消息免打扰变更事件', [
+    scalarField('user_id', '好友 QQ 号', 'int64', { dataType: 'uin' }),
+    scalarField('is_do_not_disturb', '是否开启消息免打扰，`false` 表示取消免打扰', 'bool')
+  ], { since: '1.4' }),
   nestedUnionStructVariant('friend_file_upload', '好友文件上传事件', [
     scalarField('user_id', '好友 QQ 号', 'int64', { dataType: 'uin' }),
     scalarField('file_id', '文件 ID', 'string'),
@@ -105,6 +109,15 @@ const Event = nestedUnion('Event', '事件', 'event_type', [
     scalarField('new_group_name', '新的群名称', 'string'),
     scalarField('operator_id', '操作者 QQ 号', 'int64', { dataType: 'uin' })
   ]),
+  nestedUnionStructVariant('group_message_receive_type_change', '群消息接收类型变更事件', [
+    scalarField('group_id', '群号', 'int64', { dataType: 'uin' }),
+    enumField('message_receive_type', '新的群消息接收类型', [
+      'receive_and_notify',
+      'receive_silent',
+      'receive_folded',
+      'block'
+    ])
+  ], { since: '1.4' }),
   nestedUnionStructVariant('group_message_reaction', '群消息表情回应事件', [
     scalarField('group_id', '群号', 'int64', { dataType: 'uin' }),
     scalarField('user_id', '发送回应者 QQ 号', 'int64', { dataType: 'uin' }),
@@ -147,7 +160,8 @@ const FriendEntity = struct('FriendEntity', '好友实体', [
   enumField('sex', '用户性别', ['male', 'female', 'unknown']),
   scalarField('qid', '用户 QID', 'string'),
   scalarField('remark', '好友备注', 'string'),
-  refField('category', '好友分组', 'FriendCategoryEntity')
+  refField('category', '好友分组', 'FriendCategoryEntity'),
+  scalarField('is_do_not_disturb', '是否开启消息免打扰', 'bool', { since: '1.4' })
 ]);
 
 const FriendCategoryEntity = struct('FriendCategoryEntity', '好友分组实体', [
@@ -164,7 +178,13 @@ const GroupEntity = struct('GroupEntity', '群实体', [
   scalarField('created_time', '群创建时间，Unix 时间戳（秒）', 'int64', { since: '1.2' }),
   scalarField('description', '群简介', 'string', { since: '1.2' }),
   scalarField('question', '加群验证问题', 'string', { since: '1.2' }),
-  scalarField('announcement', '群公告预览', 'string', { since: '1.2' })
+  scalarField('announcement', '群公告预览', 'string', { since: '1.2' }),
+  enumField('message_receive_type', '群消息接收类型', [
+    'receive_and_notify',
+    'receive_silent',
+    'receive_folded',
+    'block'
+  ], { since: '1.4' })
 ]);
 
 const GroupMemberEntity = struct('GroupMemberEntity', '群成员实体', [

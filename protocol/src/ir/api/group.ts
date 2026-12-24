@@ -34,6 +34,15 @@ export const groupApiCategory: IRApiCategory = category('group', '群聊 API', [
     scalarField('group_id', '群号', 'int64', { dataType: 'uin' }),
     scalarField('is_mute', '是否开启全员禁言，`false` 表示取消全员禁言', 'bool', { defaultValue: true })
   ]),
+  api('set_group_message_receive_type', '设置群消息接收类型', [
+    scalarField('group_id', '群号', 'int64', { dataType: 'uin' }),
+    enumField('message_receive_type', '群消息接收类型', [
+      'receive_and_notify',
+      'receive_silent',
+      'receive_folded',
+      'block'
+    ])
+  ], undefined, { since: '1.4' }),
   api('kick_group_member', '踢出群成员', [
     scalarField('group_id', '群号', 'int64', { dataType: 'uin' }),
     scalarField('user_id', '被踢的 QQ 号', 'int64', { dataType: 'uin' }),
