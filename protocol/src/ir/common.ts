@@ -233,6 +233,11 @@ const GroupFolderEntity = struct('GroupFolderEntity', '群文件夹实体', [
   scalarField('file_count', '文件数量', 'int32')
 ]);
 
+const CustomFaceEntity = struct('CustomFaceEntity', '自定义表情实体', [
+  scalarField('url', '自定义表情 URL', 'string'),
+  scalarField('summary', '自定义表情名称/预览文本', 'string')
+], { since: '1.4' });
+
 const FriendRequest = struct('FriendRequest', '好友请求实体', [
   scalarField('time', '请求发起时的 Unix 时间戳（秒）', 'int64'),
   scalarField('initiator_id', '请求发起者 QQ 号', 'int64', { dataType: 'uin' }),
@@ -471,6 +476,7 @@ export const commonStructs: IR['commonStructs'] = [
   GroupAnnouncementEntity,
   GroupFileEntity,
   GroupFolderEntity,
+  CustomFaceEntity,
   FriendRequest,
   GroupNotification,
   IncomingMessage,
